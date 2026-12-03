@@ -71,6 +71,10 @@ app.use((req, res, next) => {
 });
 
 // Routes
+// Mount auth routes before other routes
+const authRouter = require('./routes/auth');
+app.use('/', authRouter);
+
 app.use('/', indexRouter);
 
 // 404 handler – should be after all routes
