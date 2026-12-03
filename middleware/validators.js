@@ -32,3 +32,10 @@ exports.loginValidator = [
     .notEmpty().withMessage('Password is required'),
 ];
 
+// Validation chain for 6-digit OTP verification
+exports.otpValidator = [
+  body('otp')
+    .trim()
+    .matches(/^\d{6}$/).withMessage('Please enter a valid 6-digit OTP'),
+];
+
