@@ -1,0 +1,82 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<%- include('../partials/flash') %>
+<div class="container mt-4 mb-5">
+  <div class="mb-3">
+    <a href="/products" class="btn btn-outline-secondary btn-sm">&larr; Back to Products</a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-6">
+      <% if (product.images && product.images.length > 0) { %>
+        <img
+          id="mainProductImage"
+          src="<%= product.images[0].url %>"
+          alt="<%= product.name %>"
+          class="product-detail-img rounded border"
+          loading="lazy"
+        />
+        <% if (product.images.length > 1) { %>
+          <div class="d-flex flex-wrap gap-2 mt-3">
+            <% product.images.forEach(function(img, idx) { %>
+              <button
+                type="button"
+                class="btn p-0 border product-thumb <%= idx === 0 ? 'border-primary' : '' %>"
+                data-image-url="<%= img.url %>"
+                aria-label="View image <%= idx + 1 %>"
+              >
+                <img
+                  src="<%= img.url %>"
+                  alt="<%= product.name %>"
+                  class="product-thumb-img rounded"
+                  loading="lazy"
+                />
+              </button>
+            <% }) %>
+          </div>
+        <% } %>
+      <% } else { %>
+        <div class="bg-light text-muted d-flex align-items-center justify-content-center product-detail-img rounded border">
+          No image available
+        </div>
+      <% } %>
+    </div>
+
+    <div class="col-md-6">
+      <span class="badge bg-secondary mb-2"><%= product.category %></span>
+      <h2 class="mb-2"><%= product.name %></h2>
+
+      <% if (product.seller && product.seller.name) { %>
+        <p class="text-muted small mb-3">Sold by: <strong><%= product.seller.name %></strong></p>
+      <% } %>
+
+      <h3 class="text-primary mb-3">
+        ₹<%= product.price %> <span class="text-muted fs-6 fw-normal">/ <%= product.unit %></span>
+      </h3>
+
+      <div class="mb-3">
+        <% if (product.stock === 0) { %>
+          <span class="badge bg-danger fs-6">Out of stock</span>
+        <% } else if (product.stock <= 5) { %>
+          <span class="badge bg-warning text-dark fs-6">Low stock (<%= product.stock %> available)</span>
+        <% } else { %>
+          <span class="badge bg-success fs-6">In stock (<%= product.stock %> available)</span>
+        <% } %>
+      </div>
+
+      <% if (product.description) { %>
+        <div class="mb-4">
+          <h6 class="text-muted">Description</h6>
+          <p class="mb-0"><%= product.description %></p>
+        </div>
+      <% } %>
+
+      <div class="d-grid gap-2 d-md-block">
+        <button type="button" class="btn btn-primary btn-lg" disabled>Add to Cart</button>
+        <div class="form-text mt-1">Coming soon</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/js/product-gallery.js"></script>
+<%- include('../partials/footer') %>

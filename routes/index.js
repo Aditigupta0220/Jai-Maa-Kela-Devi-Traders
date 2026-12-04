@@ -1,11 +1,9 @@
-// routes/index.js
 const express = require('express');
+const { getHome } = require('../controllers/productController');
+
 const router = express.Router();
 
 // Home page route
-router.get('/', (req, res) => {
-  res.render('home');
-});
+router.get('/', getHome);
 
 module.exports = router;
-

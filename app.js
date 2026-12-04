@@ -9,6 +9,7 @@ const flash = require('connect-flash');
 const passport = require('./config/passport');
 const requireRoleSelected = require('./middleware/requireRoleSelected');
 const indexRouter = require('./routes/index');
+const productRouter = require('./routes/product');
 const sellerRouter = require('./routes/seller');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
@@ -85,6 +86,7 @@ const authRouter = require('./routes/auth');
 app.use('/', authRouter);
 
 app.use('/', indexRouter);
+app.use('/', productRouter);
 app.use('/seller', sellerRouter);
 
 // 404 handler – should be after all routes

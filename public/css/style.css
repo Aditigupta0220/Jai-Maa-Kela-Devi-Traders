@@ -1,1 +1,19 @@
 /* Custom styles for Maa Kela Devi Traders */
+
+.product-card-img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+}
+
+.product-detail-img {
+  width: 100%;
+  height: 400px;
+  object-fit: cover;
+}
+
+.product-thumb-img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+}

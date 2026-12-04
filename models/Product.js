@@ -71,6 +71,11 @@ const productSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Indexes for public catalog filtering and sorting
+productSchema.index({ category: 1 });
+productSchema.index({ price: 1 });
+productSchema.index({ createdAt: -1 });
+
 const Product = mongoose.model('Product', productSchema);
 Product.CATEGORIES = CATEGORIES;
 Product.UNITS = UNITS;
