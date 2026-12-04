@@ -187,8 +187,7 @@ exports.postLogin = async (req, res) => {
           req.flash('error', 'Session save error.');
           return res.redirect('/login');
         }
-        // TODO: redirect sellers to /seller/dashboard once it exists
-        return res.redirect('/');
+        return res.redirect(user.role === 'seller' ? '/seller/dashboard' : '/');
       });
     });
   } catch (err) {
@@ -265,8 +264,7 @@ exports.googleCallback = (req, res, next) => {
         if (user.roleSelected === false) {
           return res.redirect('/choose-role');
         }
-        // TODO: redirect sellers to /seller/dashboard once it exists
-        return res.redirect('/');
+        return res.redirect(user.role === 'seller' ? '/seller/dashboard' : '/');
       });
     });
   })(req, res, next);
@@ -302,8 +300,7 @@ exports.postChooseRole = async (req, res) => {
 
     return req.session.save(saveErr => {
       if (saveErr) console.error(saveErr);
-      // TODO: redirect sellers to /seller/dashboard once it exists
-      return res.redirect('/');
+      return res.redirect(role === 'seller' ? '/seller/dashboard' : '/');
     });
   } catch (err) {
     console.error(err);

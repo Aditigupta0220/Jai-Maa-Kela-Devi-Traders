@@ -9,6 +9,7 @@ const flash = require('connect-flash');
 const passport = require('./config/passport');
 const requireRoleSelected = require('./middleware/requireRoleSelected');
 const indexRouter = require('./routes/index');
+const sellerRouter = require('./routes/seller');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
@@ -32,7 +33,7 @@ app.use(
       scriptSrc: ["'self'", "https://cdn.jsdelivr.net"],
       styleSrc: ["'self'", "https://cdn.jsdelivr.net", "'unsafe-inline'"],
       fontSrc: ["'self'", "https://cdn.jsdelivr.net"],
-      imgSrc: ["'self'", "data:", "https://cdn.jsdelivr.net"],
+      imgSrc: ["'self'", "data:", "https://cdn.jsdelivr.net", "https://res.cloudinary.com"],
       connectSrc: ["'self'"],
       objectSrc: ["'none'"],
       upgradeInsecureRequests: [],
@@ -84,6 +85,7 @@ const authRouter = require('./routes/auth');
 app.use('/', authRouter);
 
 app.use('/', indexRouter);
+app.use('/seller', sellerRouter);
 
 // 404 handler – should be after all routes
 app.use(notFound);

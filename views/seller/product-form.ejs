@@ -1,0 +1,151 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<%- include('../partials/flash') %>
+<%
+  const isEdit = Boolean(product);
+  const formAction = isEdit ? `/seller/products/${product._id}?_method=PUT` : '/seller/products';
+  const values = old || product || {};
+  const selectedRemoved = (old && Array.isArray(old.removeImages)) ? old.removeImages : [];
+%>
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="card-title mb-0"><%= isEdit ? 'Edit Product' : 'Add New Product' %></h3>
+            <a href="/seller/products" class="btn btn-outline-secondary btn-sm">Back to Products</a>
+          </div>
+
+          <form action="<%= formAction %>" method="POST" enctype="multipart/form-data">
+            <div class="mb-3">
+              <label for="name" class="form-label">Product Name</label>
+              <input
+                type="text"
+                class="form-control"
+                id="name"
+                name="name"
+                value="<%= values.name !== undefined && values.name !== null ? values.name : '' %>"
+                required
+              />
+            </div>
+
+            <div class="mb-3">
+              <label for="description" class="form-label">Description</label>
+              <textarea
+                class="form-control"
+                id="description"
+                name="description"
+                rows="3"
+              ><%= values.description !== undefined && values.description !== null ? values.description : '' %></textarea>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label for="category" class="form-label">Category</label>
+                <select class="form-select" id="category" name="category" required>
+                  <option value="" disabled <%= !values.category ? 'selected' : '' %>>Select category</option>
+                  <% categories.forEach(function(cat) { %>
+                    <option value="<%= cat %>" <%= values.category === cat ? 'selected' : '' %>><%= cat %></option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label for="unit" class="form-label">Unit</label>
+                <select class="form-select" id="unit" name="unit" required>
+                  <option value="" disabled <%= !values.unit ? 'selected' : '' %>>Select unit</option>
+                  <% units.forEach(function(u) { %>
+                    <option value="<%= u %>" <%= values.unit === u ? 'selected' : '' %>><%= u %></option>
+                  <% }) %>
+                </select>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label for="price" class="form-label">Price (₹)</label>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="price"
+                  name="price"
+                  min="0"
+                  step="0.01"
+                  value="<%= values.price !== undefined && values.price !== null ? values.price : '' %>"
+                  required
+                />
+              </div>
+              <div class="col-md-6">
+                <label for="stock" class="form-label">Stock</label>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="stock"
+                  name="stock"
+                  min="0"
+                  step="1"
+                  value="<%= values.stock !== undefined && values.stock !== null ? values.stock : '' %>"
+                  required
+                />
+              </div>
+            </div>
+
+            <% if (isEdit && product.images && product.images.length > 0) { %>
+              <div class="mb-3">
+                <label class="form-label d-block">Existing Images (check to remove)</label>
+                <div class="row g-3">
+                  <% product.images.forEach(function(img, idx) { %>
+                    <div class="col-6 col-md-3">
+                      <div class="card h-100">
+                        <img
+                          src="<%= img.url %>"
+                          alt="<%= product.name %>"
+                          class="card-img-top"
+                          style="height: 120px; object-fit: cover;"
+                        />
+                        <div class="card-body p-2 text-center">
+                          <div class="form-check form-check-inline mb-0">
+                            <input
+                              class="form-check-input"
+                              type="checkbox"
+                              name="removeImages"
+                              id="removeImage_<%= idx %>"
+                              value="<%= img.publicId %>"
+                              <%= selectedRemoved.includes(img.publicId) ? 'checked' : '' %>
+                            />
+                            <label class="form-check-label small" for="removeImage_<%= idx %>">Remove</label>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  <% }) %>
+                </div>
+              </div>
+            <% } %>
+
+            <div class="mb-4">
+              <label for="images" class="form-label">
+                <%= isEdit ? 'Add More Images (1 to 4 total allowed)' : 'Product Images (1 to 4 required)' %>
+              </label>
+              <input
+                type="file"
+                class="form-control"
+                id="images"
+                name="images"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                <%= isEdit ? '' : 'required' %>
+              />
+              <div class="form-text">Allowed formats: JPEG, PNG, WebP. Max 5 MB per image, up to 4 images total.</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">
+              <%= isEdit ? 'Update Product' : 'Create Product' %>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

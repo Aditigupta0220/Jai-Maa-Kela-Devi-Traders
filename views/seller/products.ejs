@@ -1,0 +1,81 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<%- include('../partials/flash') %>
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">My Products</h2>
+    <a href="/seller/products/new" class="btn btn-primary">Add New Product</a>
+  </div>
+
+  <% if (products && products.length > 0) { %>
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Image</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% products.forEach(function(product) { %>
+            <tr>
+              <td style="width: 80px;">
+                <% if (product.images && product.images.length > 0) { %>
+                  <img
+                    src="<%= product.images[0].url %>"
+                    alt="<%= product.name %>"
+                    class="img-thumbnail"
+                    style="width: 60px; height: 60px; object-fit: cover;"
+                  />
+                <% } else { %>
+                  <span class="text-muted small">No image</span>
+                <% } %>
+              </td>
+              <td>
+                <div class="fw-semibold"><%= product.name %></div>
+                <% if (product.description) { %>
+                  <div class="text-muted small text-truncate" style="max-width: 280px;"><%= product.description %></div>
+                <% } %>
+              </td>
+              <td><%= product.category %></td>
+              <td>₹<%= product.price %> / <%= product.unit %></td>
+              <td>
+                <% if (product.stock === 0) { %>
+                  <span class="badge bg-danger">Out of stock (0)</span>
+                <% } else if (product.stock <= 5) { %>
+                  <span class="badge bg-warning text-dark">Low stock (<%= product.stock %>)</span>
+                <% } else { %>
+                  <span class="badge bg-success"><%= product.stock %></span>
+                <% } %>
+              </td>
+              <td class="text-end text-nowrap">
+                <a href="/seller/products/<%= product._id %>/edit" class="btn btn-sm btn-outline-primary me-1">Edit</a>
+                <form
+                  action="/seller/products/<%= product._id %>?_method=DELETE"
+                  method="POST"
+                  class="d-inline delete-product-form"
+                  data-product-name="<%= product.name %>"
+                >
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div class="card">
+      <div class="card-body text-center py-5">
+        <p class="text-muted mb-3">You haven't listed any products yet.</p>
+        <a href="/seller/products/new" class="btn btn-primary">Add Your First Product</a>
+      </div>
+    </div>
+  <% } %>
+</div>
+<script src="/js/seller-products.js"></script>
+<%- include('../partials/footer') %>

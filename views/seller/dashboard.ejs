@@ -1,0 +1,87 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+<%- include('../partials/flash') %>
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Seller Dashboard</h2>
+    <div>
+      <a href="/seller/products" class="btn btn-outline-primary me-2">My Products</a>
+      <a href="/seller/products/new" class="btn btn-primary">Add Product</a>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-md-4">
+      <div class="card h-100 border-primary">
+        <div class="card-body">
+          <h6 class="card-subtitle text-muted mb-2">Total Products</h6>
+          <h2 class="card-title mb-0"><%= totalProducts %></h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100 border-warning">
+        <div class="card-body">
+          <h6 class="card-subtitle text-muted mb-2">Low Stock (1–5)</h6>
+          <h2 class="card-title text-warning mb-0"><%= lowStockCount %></h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100 border-danger">
+        <div class="card-body">
+          <h6 class="card-subtitle text-muted mb-2">Out of Stock (0)</h6>
+          <h2 class="card-title text-danger mb-0"><%= outOfStockCount %></h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">Recent Products</h5>
+      <a href="/seller/products" class="btn btn-sm btn-outline-secondary">View All</a>
+    </div>
+    <div class="card-body">
+      <% if (recentProducts && recentProducts.length > 0) { %>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% recentProducts.forEach(function(product) { %>
+                <tr>
+                  <td><%= product.name %></td>
+                  <td><%= product.category %></td>
+                  <td>₹<%= product.price %> / <%= product.unit %></td>
+                  <td>
+                    <% if (product.stock === 0) { %>
+                      <span class="badge bg-danger">Out of stock</span>
+                    <% } else if (product.stock <= 5) { %>
+                      <span class="badge bg-warning text-dark">Low: <%= product.stock %></span>
+                    <% } else { %>
+                      <span class="badge bg-success"><%= product.stock %> in stock</span>
+                    <% } %>
+                  </td>
+                  <td class="text-end">
+                    <a href="/seller/products/<%= product._id %>/edit" class="btn btn-sm btn-outline-primary">Edit</a>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <p class="text-muted mb-0">No products added yet. <a href="/seller/products/new">Add your first product</a>.</p>
+      <% } %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

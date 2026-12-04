@@ -1,4 +1,5 @@
 const { body } = require('express-validator');
+const Product = require('../models/Product');
 
 // Validation chain for signup
 exports.signupValidator = [
@@ -44,5 +45,27 @@ exports.chooseRoleValidator = [
   body('role')
     .trim()
     .isIn(['buyer', 'seller']).withMessage('Please select a valid role'),
+];
+
+// Validation chain for seller product create/edit
+exports.productValidator = [
+  body('name')
+    .trim()
+    .notEmpty().withMessage('Product name is required'),
+  body('description')
+    .optional({ values: 'falsy' })
+    .trim(),
+  body('category')
+    .trim()
+    .isIn(Product.CATEGORIES).withMessage('Please select a valid category'),
+  body('price')
+    .trim()
+    .isFloat({ min: 0 }).withMessage('Price must be 0 or greater'),
+  body('unit')
+    .trim()
+    .isIn(Product.UNITS).withMessage('Please select a valid unit'),
+  body('stock')
+    .trim()
+    .isInt({ min: 0 }).withMessage('Stock must be a whole number 0 or greater'),
 ];
 
