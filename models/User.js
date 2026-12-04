@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const bcrypt = require('bcrypt'); // will fallback to bcryptjs if needed by user
+const bcrypt = require('bcrypt');
 
 const userSchema = new mongoose.Schema({
   name: {
@@ -16,13 +16,19 @@ const userSchema = new mongoose.Schema({
   },
   password: {
     type: String,
-    required: true,
+    required: function () {
+      return !this.googleId;
+    },
     minlength: 6,
   },
   role: {
     type: String,
     enum: ['buyer', 'seller'],
     default: 'buyer',
+  },
+  roleSelected: {
+    type: Boolean,
+    default: true,
   },
   googleId: {
     type: String,
@@ -33,15 +39,16 @@ const userSchema = new mongoose.Schema({
   },
 }, { timestamps: true });
 
-// Hash password before saving if modified
+// Hash password before saving if present and modified
 userSchema.pre('save', async function () {
-  if (!this.isModified('password')) return;
+  if (!this.password || !this.isModified('password')) return;
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
 });
 
-// Compare plain password with hashed password
+// Compare plain password with hashed password (safely false for Google-only users)
 userSchema.methods.comparePassword = async function (plain) {
+  if (!this.password || !plain) return false;
   return await bcrypt.compare(plain, this.password);
 };
 
@@ -54,4 +61,3 @@ userSchema.set('toJSON', {
 });
 
 module.exports = mongoose.model('User', userSchema);
-

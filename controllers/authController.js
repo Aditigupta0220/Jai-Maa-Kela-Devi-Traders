@@ -1,5 +1,7 @@
+const crypto = require('crypto');
 const User = require('../models/User');
 const { validationResult } = require('express-validator');
+const passport = require('../config/passport');
 const { createAndSendOtp, verifyOtp, canResendOtp } = require('../services/otpService');
 
 // GET /signup
@@ -176,6 +178,7 @@ exports.postLogin = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
+        roleSelected: user.roleSelected,
       };
       // Save session then redirect
       req.session.save(saveErr => {
@@ -192,6 +195,120 @@ exports.postLogin = async (req, res) => {
     console.error(err);
     req.flash('error', 'Something went wrong.');
     return res.redirect('/login');
+  }
+};
+
+// GET /auth/google
+exports.googleAuth = (req, res, next) => {
+  const state = crypto.randomBytes(16).toString('hex');
+  req.session.oauthState = state;
+  req.session.save(saveErr => {
+    if (saveErr) {
+      console.error('Failed to save OAuth state:', saveErr);
+      req.flash('error', 'Google sign-in failed');
+      return res.redirect('/login');
+    }
+    return passport.authenticate('google', {
+      scope: ['profile', 'email'],
+      state,
+      session: false,
+    })(req, res, next);
+  });
+};
+
+// GET /auth/google/callback
+exports.googleCallback = (req, res, next) => {
+  const returnedState = typeof req.query.state === 'string' ? req.query.state : '';
+  const savedState = typeof req.session.oauthState === 'string' ? req.session.oauthState : '';
+  delete req.session.oauthState;
+
+  const returnedBuf = Buffer.from(returnedState);
+  const savedBuf = Buffer.from(savedState);
+  const isStateValid =
+    savedState.length > 0 &&
+    returnedBuf.length === savedBuf.length &&
+    crypto.timingSafeEqual(returnedBuf, savedBuf);
+
+  if (!isStateValid) {
+    req.flash('error', 'Google sign-in failed');
+    return req.session.save(() => res.redirect('/login'));
+  }
+
+  return passport.authenticate('google', { session: false }, (err, user) => {
+    if (err || !user) {
+      if (err) console.error('Google sign-in failed:', err);
+      req.flash('error', 'Google sign-in failed');
+      return req.session.save(() => res.redirect('/login'));
+    }
+
+    return req.session.regenerate(regenErr => {
+      if (regenErr) {
+        console.error(regenErr);
+        req.flash('error', 'Google sign-in failed');
+        return res.redirect('/login');
+      }
+
+      req.session.user = {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        roleSelected: user.roleSelected,
+      };
+
+      return req.session.save(saveErr => {
+        if (saveErr) {
+          console.error(saveErr);
+          req.flash('error', 'Google sign-in failed');
+          return res.redirect('/login');
+        }
+        if (user.roleSelected === false) {
+          return res.redirect('/choose-role');
+        }
+        // TODO: redirect sellers to /seller/dashboard once it exists
+        return res.redirect('/');
+      });
+    });
+  })(req, res, next);
+};
+
+// GET /choose-role
+exports.getChooseRole = (req, res) => {
+  if (req.session.user.roleSelected !== false) {
+    return res.redirect('/');
+  }
+  return res.render('auth/choose-role');
+};
+
+// POST /choose-role
+exports.postChooseRole = async (req, res) => {
+  if (req.session.user.roleSelected !== false) {
+    return res.redirect('/');
+  }
+
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    const msgs = errors.array().map(e => e.msg);
+    return res.status(422).render('auth/choose-role', { error_msg: msgs });
+  }
+
+  try {
+    const { role } = req.body;
+    await User.updateOne({ _id: req.session.user.id }, { role, roleSelected: true });
+
+    req.session.user.role = role;
+    req.session.user.roleSelected = true;
+    req.flash('success', 'Your account role has been saved.');
+
+    return req.session.save(saveErr => {
+      if (saveErr) console.error(saveErr);
+      // TODO: redirect sellers to /seller/dashboard once it exists
+      return res.redirect('/');
+    });
+  } catch (err) {
+    console.error(err);
+    req.flash('error', 'Could not update role. Please try again.');
+    return res.redirect('/choose-role');
   }
 };
 

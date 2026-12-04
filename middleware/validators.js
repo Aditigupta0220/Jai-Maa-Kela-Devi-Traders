@@ -39,3 +39,10 @@ exports.otpValidator = [
     .matches(/^\d{6}$/).withMessage('Please enter a valid 6-digit OTP'),
 ];
 
+// Validation chain for role selection
+exports.chooseRoleValidator = [
+  body('role')
+    .trim()
+    .isIn(['buyer', 'seller']).withMessage('Please select a valid role'),
+];
+

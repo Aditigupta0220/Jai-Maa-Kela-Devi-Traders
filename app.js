@@ -6,6 +6,8 @@ const methodOverride = require('method-override');
 const session = require('express-session');
 const { MongoStore } = require('connect-mongo');
 const flash = require('connect-flash');
+const passport = require('./config/passport');
+const requireRoleSelected = require('./middleware/requireRoleSelected');
 const indexRouter = require('./routes/index');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
@@ -62,6 +64,9 @@ app.use(
 // Flash messages
 app.use(flash());
 
+// Initialize Passport (stateless; sessions managed by express-session)
+app.use(passport.initialize());
+
 // Make user and flash messages available in all views
 app.use((req, res, next) => {
   res.locals.user = req.session.user || null;
@@ -69,6 +74,9 @@ app.use((req, res, next) => {
   res.locals.error_msg = req.flash('error');
   next();
 });
+
+// Enforce role selection for logged-in Google users before other routes
+app.use(requireRoleSelected);
 
 // Routes
 // Mount auth routes before other routes
